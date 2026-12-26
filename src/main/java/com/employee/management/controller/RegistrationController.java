@@ -46,4 +46,5 @@ public class RegistrationController {
 
         return ResponseEntity.ok(response);
     }
+    
 }

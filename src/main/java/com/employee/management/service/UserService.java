@@ -67,4 +67,26 @@ public class UserService {
 
         return jwtService.generateToken(request.getUsername());
     }
+    
+
+	public User registerAdmin(String username, String email, String password) {
+	
+	    if (userRepository.existsByUsername(username)) {
+	        throw new RuntimeException("Username already exists");
+	    }
+	
+	    if (userRepository.existsByEmail(email)) {
+	        throw new RuntimeException("Email already exists");
+	    }
+	
+	    User admin = new User();
+	
+	    admin.setUsername(username);
+	    admin.setEmail(email);
+	    admin.setPassword(passwordEncoder.encode(password));
+	    admin.setRole("ROLE_ADMIN");
+	
+	    return userRepository.save(admin);
+	}
+
 }
