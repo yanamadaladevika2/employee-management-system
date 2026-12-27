@@ -22,6 +22,8 @@ import com.employee.management.security.JwtAuthenticationFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import jakarta.servlet.DispatcherType;
+
 @Configuration
 public class SecurityConfig {
 
@@ -76,9 +78,9 @@ public class SecurityConfig {
                 })
             )
 
-            .authorizeHttpRequests(auth -> auth
-
-                .requestMatchers("/api/auth/**").permitAll()
+                 .authorizeHttpRequests(auth -> auth
+                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+    			    .requestMatchers("/api/auth/**").permitAll()
 
                 .requestMatchers(HttpMethod.GET,
                         "/api/employees", "/api/employees/**")

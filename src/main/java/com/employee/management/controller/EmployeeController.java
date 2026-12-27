@@ -10,7 +10,7 @@ import com.employee.management.service.EmployeeService;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -25,7 +25,7 @@ public class EmployeeController {
 
     // Create employee
     @PostMapping
-    public Employee createEmployee(@RequestBody Employee employee) {
+    public Employee createEmployee(@Valid @RequestBody Employee employee) {
         return employeeService.saveEmployee(employee);
     }
 
@@ -42,13 +42,11 @@ public class EmployeeController {
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<Employee> updateEmployee(
+    public Employee updateEmployee(
             @PathVariable Long id,
-            @RequestBody Employee employee) {
+            @Valid @RequestBody Employee employee) {
 
-        Employee updatedEmployee = employeeService.updateEmployee(id, employee);
-
-        return ResponseEntity.ok(updatedEmployee);
+        return employeeService.updateEmployee(id, employee);
     }
 
     // Delete employee
