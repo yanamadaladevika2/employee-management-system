@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.employee.management.entity.Employee;
 import com.employee.management.repository.EmployeeRepository;
+import com.employee.management.exception.ResourceNotFoundException;
 
 @Service
 public class EmployeeService {
@@ -29,13 +30,16 @@ public class EmployeeService {
 
     // Get employee by ID
     public Employee getEmployeeById(Long id) {
-        return employeeRepository.findById(id).orElse(null);
+    	return employeeRepository.findById(id)
+    	        .orElseThrow(() -> new ResourceNotFoundException(
+    	                "Employee not found with ID: " + id));
     }
     
       public Employee updateEmployee(Long id, Employee employee) {
 
-        Employee existingEmployee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+    	  Employee existingEmployee = employeeRepository.findById(id)
+    		        .orElseThrow(() -> new ResourceNotFoundException(
+    		                "Employee not found with ID: " + id));
 
         existingEmployee.setFirstName(employee.getFirstName());
         existingEmployee.setLastName(employee.getLastName());
