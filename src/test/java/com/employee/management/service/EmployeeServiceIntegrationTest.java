@@ -4,15 +4,17 @@ package com.employee.management.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.employee.management.entity.Employee;
+import com.employee.management.exception.ResourceNotFoundException;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @Transactional
@@ -108,36 +110,37 @@ class EmployeeServiceIntegrationTest {
 
 	@Test
 	void testDeleteEmployee() {
-	
+
 	    Employee employee = new Employee();
+
 	    employee.setFirstName("John");
 	    employee.setLastName("Smith");
 	    employee.setEmail("john.delete@gmail.com");
 	    employee.setDepartment("HR");
 	    employee.setSalary(70000.0);
-	
+
 	    Employee savedEmployee = employeeService.saveEmployee(employee);
-	
+
 	    Long employeeId = savedEmployee.getId();
-	
+
 	    // Delete employee
 	    employeeService.deleteEmployee(employeeId);
-	
+
 	    // Verify employee is deleted
-	    Employee result = employeeService.getEmployeeById(employeeId);
-	
-	    assertNull(result);
+	    assertThrows(
+	        ResourceNotFoundException.class,
+	        () -> employeeService.getEmployeeById(employeeId)
+	    );
 	}
 
 
 	@Test
 	void testGetEmployeeByIdNotFound() {
-	
-	    Long employeeId = 9999L;
-	
-	    Employee result = employeeService.getEmployeeById(employeeId);
-	
-	    assertNull(result);
+
+	    assertThrows(
+	        ResourceNotFoundException.class,
+	        () -> employeeService.getEmployeeById(9999L)
+	    );
 	}
 
 }

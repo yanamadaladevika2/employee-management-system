@@ -1,13 +1,18 @@
 
 package com.employee.management.service;
 
-import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.employee.management.entity.Employee;
+import com.employee.management.exception.ResourceNotFoundException;
 import com.employee.management.repository.EmployeeRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -96,14 +102,16 @@ class EmployeeServiceTest {
 	    when(employeeRepository.findById(100L))
 	            .thenReturn(java.util.Optional.empty());
 
-	    Employee result = employeeService.getEmployeeById(100L);
+	    ResourceNotFoundException exception = assertThrows(
+	            ResourceNotFoundException.class,
+	            () -> employeeService.getEmployeeById(100L));
 
-	    assertNull(result);
+	    assertEquals("Employee not found with id: 100",
+	            exception.getMessage());
 
 	    verify(employeeRepository, times(1)).findById(100L);
 	}
 	
-
 	@Test
 	void testUpdateEmployee() {
 	
@@ -139,19 +147,19 @@ class EmployeeServiceTest {
 
 	@Test
 	void testUpdateEmployeeNotFound() {
-	
+
 	    Employee updatedEmployee = new Employee();
-	
+
 	    when(employeeRepository.findById(100L))
 	            .thenReturn(java.util.Optional.empty());
-	
-	    RuntimeException exception = assertThrows(
-	            RuntimeException.class,
+
+	    ResourceNotFoundException exception = assertThrows(
+	            ResourceNotFoundException.class,
 	            () -> employeeService.updateEmployee(100L, updatedEmployee)
 	    );
-	
-	    assertEquals("Employee not found", exception.getMessage());
-	
+
+	    assertEquals("Employee not found with ID: 100", exception.getMessage());
+
 	    verify(employeeRepository, never()).save(any(Employee.class));
 	}
 
